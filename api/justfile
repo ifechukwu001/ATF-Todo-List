@@ -1,0 +1,54 @@
+set shell := ["sh", "-cu"]
+set windows-shell := ["cmd.exe", "/c"]
+
+# List available recipes
+default:
+    @just --list
+
+# Install locked dependencies
+install:
+    uv sync --locked
+
+# Run the API with auto-reload on port 8000
+run:
+    uv run fastapi dev
+
+# Apply pending migrations to the database
+migrate:
+    uv run tortoise migrate
+
+# Generate a migration after changing models
+makemigrations:
+    uv run tortoise makemigrations
+
+# Run unit tests
+test:
+    uv run pytest
+
+# Run unit tests with coverage
+coverage:
+    uv run pytest --cov=app --cov-report=term-missing --cov-report=xml
+
+# Check lint rules
+lint:
+    uv run ruff check .
+
+# Apply safe lint fixes
+lint-fix:
+    uv run ruff check . --fix
+
+# Format code
+format:
+    uv run ruff format .
+
+# Check formatting without writing
+format-check:
+    uv run ruff format --check .
+
+# Run Pyright in strict mode
+typecheck:
+    uv run pyright
+
+# Lint, format check, and typecheck
+check: lint format-check typecheck
+    @echo All checks passed.
